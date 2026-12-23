@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Babakellék Tervező & Vásárlási Útmutató</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        sage: {
+                            50: '#f4f7f5',
+                            100: '#e3ebe6',
+                            200: '#c7d7ce',
+                            300: '#a0baab',
+                            400: '#769884',
+                            500: '#587b67',
+                            600: '#446151',
+                            700: '#384e42',
+                        },
+                        sand: {
+                            50: '#faf8f5',
+                            100: '#f3efe8',
+                            200: '#e6dfd3',
+                            300: '#d4c8b4',
+                        },
+                        terracotta: {
+                            50: '#fcf6f4',
+                            100: '#f7e9e4',
+                            200: '#edd1c7',
+                            400: '#d48c74',
+                            500: '#c47257',
+                            600: '#ab5a40',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #faf8f5;
+            color: #2d3748;
+            -webkit-font-smoothing: antialiased;
+        }
+        .card-hover {
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -8px rgba(88, 123, 103, 0.14);
+        }
+        /* Smooth custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f3efe8;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c7d7ce;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a0baab;
+        }
+        /* Hide scrollbar on mobile filter pills */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header / Hero Banner -->
+    <header class="bg-gradient-to-br from-sage-50 via-sand-50 to-terracotta-50 border-b border-sand-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div class="max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sage-100 text-sage-700 text-xs font-semibold uppercase tracking-wider mb-3">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        Praktikus Babaútmútató 2026
+                    </div>
+                    <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight leading-tight">
+                        Babakellék Tervező &amp; <span class="text-sage-600">Vásárlási Útmutató</span>
+                    </h1>
+                    <p class="mt-2.5 text-sm sm:text-base text-gray-600 leading-relaxed">
+                        Válogatott, valóban hasznos technikai eszközök a gyerekszobába, konyhába és fürdőszobába. 
+                        Pipáld ki, ami már megvan, és kövesd a becsült hátralévő költségeket egy helyen!
+                    </p>
+                </div>
+
+                <!-- Summary Progress & Budget Card -->
+                <div class="bg-white/90 backdrop-blur rounded-2xl p-5 shadow-sm border border-sand-200 w-full lg:w-[390px] shrink-0">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-semibold text-gray-700 flex items-center gap-1.5">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-sage-500"></i>
+                            Beszerzési haladás
+                        </span>
+                        <span id="progress-text" class="text-sm font-bold text-sage-600">0 / 12 kész</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-sand-100 rounded-full overflow-hidden mb-4">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-sage-400 to-sage-600 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 pt-3 border-t border-sand-100">
+                        <div>
+                            <div class="text-[11px] font-medium text-gray-500 uppercase tracking-wide">Már megvéve (becsült)</div>
+                            <div id="cost-purchased" class="text-base sm:text-lg font-bold text-sage-700 mt-0.5">0 Ft</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[11px] font-medium text-gray-500 uppercase tracking-wide">Hátralévő összeg</div>
+                            <div id="cost-remaining" class="text-base sm:text-lg font-bold text-terracotta-600 mt-0.5">0 Ft</div>
+                        </div>
+                    </div>
+                    <div class="mt-2 pt-2 border-t border-dashed border-sand-200 flex items-center justify-between text-xs text-gray-500">
+                        <span>Összes eszköz becsült átlagára:</span>
+                        <span id="cost-total" class="font-semibold text-gray-700">0 Ft</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sticky Navigation & Search Bar -->
+    <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-sand-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <!-- Tabs -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0" id="tab-buttons">
+                    <button data-tab="all" class="tab-btn active px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 bg-sage-600 text-white shadow-sm">
+                        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                        Összes
+                        <span class="ml-0.5 px-1.5 py-0.5 text-[11px] rounded-full bg-white/20" id="count-all">12</span>
+                    </button>
+                    <button data-tab="gyerekszoba" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 text-gray-600 hover:bg-sage-50 hover:text-sage-700">
+                        <i data-lucide="baby" class="w-4 h-4"></i>
+                        Gyerekszoba
+                        <span class="ml-0.5 px-1.5 py-0.5 text-[11px] rounded-full bg-sand-100 text-gray-600">4</span>
+                    </button>
+                    <button data-tab="konyha" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 text-gray-600 hover:bg-terracotta-50 hover:text-terracotta-600">
+                        <i data-lucide="utensils" class="w-4 h-4"></i>
+                        Konyha
+                        <span class="ml-0.5 px-1.5 py-0.5 text-[11px] rounded-full bg-sand-100 text-gray-600">4</span>
+                    </button>
+                    <button data-tab="furdoszoba" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 text-gray-600 hover:bg-sky-50 hover:text-sky-700">
+                        <i data-lucide="bath" class="w-4 h-4"></i>
+                        Fürdőszoba
+                        <span class="ml-0.5 px-1.5 py-0.5 text-[11px] rounded-full bg-sand-100 text-gray-600">4</span>
+                    </button>
+                    <button data-tab="tippek" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 text-gray-600 hover:bg-amber-50 hover:text-amber-700">
+                        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                        Vásárlási tippek &amp; Hol vegyem?
+                    </button>
+                </div>
+
+                <!-- Search & Quick Filter -->
+                <div id="search-container" class="flex items-center gap-2 w-full md:w-auto">
+                    <div class="relative flex-1 md:w-64">
+                        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input id="search-input" type="text" placeholder="Keresés (pl. Philips, mérleg...)"
+                            class="w-full pl-9 pr-8 py-2 rounded-xl border border-sand-200 bg-sand-50 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400 focus:bg-white transition-all">
+                        <button id="clear-search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <button id="reset-progress-btn" title="Pipák törlése" class="p-2 rounded-xl border border-sand-200 text-gray-500 hover:text-terracotta-600 hover:bg-terracotta-50 hover:border-terracotta-200 transition-colors shrink-0">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Products Grid Section -->
+        <section id="products-section">
+            <div class="flex items-center justify-between mb-5">
+                <h2 id="section-heading" class="font-display text-xl font-bold text-gray-800">Minden ajánlott eszköz</h2>
+                <span id="visible-count" class="text-xs font-medium text-gray-500 bg-sand-100 px-3 py-1 rounded-full">12 eszköz látható</span>
+            </div>
+
+            <!-- Grid -->
+            <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Cards will be rendered here by JS -->
+            </div>
+
+            <!-- Empty state -->
+            <div id="empty-state" class="hidden text-center py-16 bg-white rounded-3xl border border-dashed border-sand-300">
+                <div class="w-14 h-14 rounded-2xl bg-sand-100 text-gray-400 flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="search-x" class="w-7 h-7"></i>
+                </div>
+                <h3 class="text-lg font-bold text-gray-800">Nincs találat</h3>
+                <p class="text-sm text-gray-500 mt-1">Próbálj más kulcsszóra keresni, vagy töröld a szűrőt.</p>
+                <button id="empty-reset-btn" class="mt-4 px-4 py-2 bg-sage-600 text-white rounded-xl text-sm font-semibold hover:bg-sage-700 transition-colors">
+                    Keresés törlése
+                </button>
+            </div>
+        </section>
+
+        <!-- Shopping Tips & Where to Buy Section -->
+        <section id="tips-section" class="hidden animate-fade-in space-y-8">
+            <!-- Intro banner -->
+            <div class="bg-gradient-to-r from-sage-600 to-sage-500 rounded-3xl p-6 sm:p-8 text-white shadow-sm">
+                <div class="max-w-3xl">
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold">Vásárlási tippek &amp; Beszerzési helyek</h2>
+                    <p class="mt-2 text-sage-50 text-sm sm:text-base leading-relaxed">
+                        Nem érdemes mindent egyetlen bababoltban, újonnan megvenni – okos tervezéssel és jó időzítéssel akár több tízezer forintot is spórolhattok anélkül, hogy a biztonság vagy a minőség rovására menne.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Where to buy grid -->
+            <div>
+                <h3 class="font-display text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <i data-lucide="store" class="w-5 h-5 text-terracotta-500"></i>
+                    Hol érdemes vásárolni Magyarországon?
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <div class="bg-white rounded-2xl p-5 border border-sand-200 shadow-sm">
+                        <div class="w-10 h-10 rounded-xl bg-sage-100 text-sage-600 flex items-center justify-center mb-3">
+                            <i data-lucide="baby" class="w-5 h-5"></i>
+                        </div>
+                        <h4 class="font-bold text-gray-900">Hivatalos bababoltok</h4>
+                        <p class="text-xs font-semibold text-sage-600 mb-2">Brendon, Mini-Manó, Kangaboo</p>
+                        <p class="text-sm text-gray-600 leading-relaxed">
+                            Ideális olyan termékekhez, amiket szeretnél élőben megnézni (pl. bébiőr kijelzőméret, babakocsi, cumisüvegek). Gyakoriak a törzsvásárlói és kuponos akciók (pl. Glamour-napok).
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-sand-200 shadow-sm">
+                        <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center mb-3">
+                            <i data-lucide="cpu" class="w-5 h-5"></i>
+                        </div>
+                        <h4 class="font-bold text-gray-900">Elektronikai szakáruházak &amp; Online</h4>
+                        <p class="text-xs font-semibold text-sky-600 mb-2">Alza, MediaMarkt, eMAG, Árukereső</p>
+                        <p class="text-sm text-gray-600 leading-relaxed">
+                            A párásító (Xiaomi), hőfokszabályzós vízforraló, vagy akár a Philips Avent gépek itt sokszor <strong>15–25%-kal olcsóbbak</strong>, mint a bababoltokban. Mindig nézd meg az Árukeresőt!
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-sand-200 shadow-sm">
+                        <div class="w-10 h-10 rounded-xl bg-terracotta-100 text-terracotta-600 flex items-center justify-center mb-3">
+                            <i data-lucide="cross" class="w-5 h-5"></i>
+                        </div>
+                        <h4 class="font-bold text-gray-900">Gyógyszertárak &amp; Patikák</h4>
+                        <p class="text-xs font-semibold text-terracotta-600 mb-2">Online patikák (pl. Pingvin, BENU, Unipatika)</p>
+                        <p class="text-sm text-gray-600 leading-relaxed">
+                            Digitális lázmérő, orrszívó (Arianna), vízhőmérő és orvostechnikai eszközök esetén a legmegbízhatóbb forrás. Sok helyen <strong>EP (egészségpénztári) kártyával</strong> is fizethető!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New vs Used vs Rent -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <div class="bg-sage-50 rounded-2xl p-6 border border-sage-200">
+                    <div class="flex items-center gap-2 text-sage-700 font-bold text-lg mb-3">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        Amit érdemes ÚJONNAN venni
+                    </div>
+                    <ul class="space-y-2.5 text-sm text-gray-700">
+                        <li class="flex items-start gap-2">
+                            <span class="text-sage-600 mt-0.5">•</span>
+                            <span><strong>Légzésfigyelő:</strong> A biztonság az első – új készüléknél biztos a kalibráció és a garancia (esetleg hitelesített szervizből).</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-sage-600 mt-0.5">•</span>
+                            <span><strong>Lázmérő &amp; Orrszívó fej:</strong> Higiéniai okokból mindig érdemes újat venni.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-sage-600 mt-0.5">•</span>
+                            <span><strong>Vízforraló:</strong> Napi használat és vízkő miatt praktikusabb az új, ráadásul utána évekig a konyha része marad.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-amber-50/70 rounded-2xl p-6 border border-amber-200">
+                    <div class="flex items-center gap-2 text-amber-800 font-bold text-lg mb-3">
+                        <i data-lucide="recycle" class="w-5 h-5"></i>
+                        Amit bátran vegyél HASZNÁLTAN
+                    </div>
+                    <ul class="space-y-2.5 text-sm text-gray-700">
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-600 mt-0.5">•</span>
+                            <span><strong>Pároló-turmixgép:</strong> Sokan alig használják fél évig (Vinted / Marketplace kincsek féláron!).</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-600 mt-0.5">•</span>
+                            <span><strong>Cumisüveg-sterilizáló:</strong> Könnyen vízkőteleníthető, tartós műanyag gépek, használtan nagyon jó ár-érték arányúak.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-600 mt-0.5">•</span>
+                            <span><strong>Bébiőr (kamera):</strong> Ellenőrizd az akkumulátor állapotát és a töltőkábelt, de rengeteget lehet spórolni vele.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-terracotta-50 rounded-2xl p-6 border border-terracotta-200">
+                    <div class="flex items-center gap-2 text-terracotta-700 font-bold text-lg mb-3">
+                        <i data-lucide="clock" class="w-5 h-5"></i>
+                        Amit megéri BÉRELNI
+                    </div>
+                    <ul class="space-y-2.5 text-sm text-gray-700">
+                        <li class="flex items-start gap-2">
+                            <span class="text-terracotta-600 mt-0.5">•</span>
+                            <span><strong>Digitális babamérleg:</strong> Általában csak az első 2–4 hónapban kell. Bérlése kb. 1 500 – 2 500 Ft/hó (gyakran védőnőknél vagy patikákban is elérhető).</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-terracotta-600 mt-0.5">•</span>
+                            <span><strong>Légzésfigyelő:</strong> Ha nem terveztek kistesót, havi 2 500 – 4 000 Ft-ért hitelesített készülék is bérelhető.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-terracotta-600 mt-0.5">•</span>
+                            <span><strong>Kórházi szintű mellszívó:</strong> Ha be kell indítani a tejtermelést, nem kell 80-100 ezerért megvenni.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Timeline Guide -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-sand-200 shadow-sm">
+                <h3 class="font-display text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                    <i data-lucide="calendar-heart" class="w-5 h-5 text-sage-600"></i>
+                    „Ne vegyél meg mindent előre!” – Időzítési útmutató
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
+                    <div class="p-5 rounded-2xl bg-sand-50 border border-sand-200">
+                        <span class="inline-block px-3 py-1 rounded-full bg-sage-600 text-white text-xs font-bold mb-3">1. Születés előtt</span>
+                        <h4 class="font-bold text-gray-900 mb-2">Alapvető biztonság &amp; ápolás</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed">
+                            Légzésfigyelő, éjjeli fény, digitális lázmérő, orrszívó (Arianna jó, ha már otthon van), vízhőmérő és szükség esetén párásító (téli babáknál).
+                        </p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-sand-50 border border-sand-200">
+                        <span class="inline-block px-3 py-1 rounded-full bg-terracotta-500 text-white text-xs font-bold mb-3">2. 0–3 hónapos kor</span>
+                        <h4 class="font-bold text-gray-900 mb-2">A baba igényei szerint</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed">
+                            Babamérleg (bérlés is szuper), kamerás bébiőr (amikor már külön szobában vagy nappal máshol alszik), sterilizáló és melegítő / hőfokszabályzós vízforraló (ha cumisüveg/tápszer is képbe kerül).
+                        </p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-sand-50 border border-sand-200">
+                        <span class="inline-block px-3 py-1 rounded-full bg-sky-600 text-white text-xs font-bold mb-3">3. 6 hónapos kor körül</span>
+                        <h4 class="font-bold text-gray-900 mb-2">Hozzátáplálás időszaka</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed">
+                            Pároló-turmixgép (vagy meglévő párolóbetét + jó botmixer). Ezt teljesen felesleges a szülés előtt megvenni, hogy a pulton foglalja a helyet!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-sand-200 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
+            <p>© 2026 Babakellék Tervező &amp; Vásárlási Útmutató • A pipálások automatikusan mentődnek a böngésződben.</p>
+            <p>A feltüntetett árak tájékoztató jellegű hazai piaci átlagárak.</p>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // --- Product Dataset ---
+        const products = [
+            // GYEREKSZOBA
+            {
+                id: 'legzesfigyelo',
+                category: 'gyerekszoba',
+                categoryLabel: 'Gyerekszoba',
+                name: 'Légzésfigyelő',
+                icon: 'activity',
+                gradient: 'from-sage-100 to-sage-200/70',
+                iconColor: 'text-sage-700',
+                badgeColor: 'bg-sage-100 text-sage-700',
+                purpose: 'Figyeli a baba légzőmozgásait alvás közben, légzéskimaradásnál azonnal hangos riasztást ad.',
+                specs: [
+                    'Érzékelőlapok száma (1 vagy 2 lapos)',
+                    'Riasztási idő (jellemzően 15–20 mp)',
+                    'Elemről működjön (áramszünet-biztos)',
+                    'Minél alacsonyabb téves riasztási arány'
+                ],
+                recommended: 'BabySense 7 (2 lapos)',
+                priceRange: '~38 000 – 45 000 Ft',
+                avgPrice: 41500,
+                rating: 5,
+                satisfaction: 'Nagyon magas. Megbízható, orvostechnikai eszköz minősítésű, szinte nincsenek téves riasztásai.',
+                whereToBuy: 'Hivatalos bababoltok (Brendon, Mini-Manó), gyógyszertárak (EP kártyára is!) vagy hitelesített bérlés.'
+            },
+            {
+                id: 'bebior',
+                category: 'gyerekszoba',
+                categoryLabel: 'Gyerekszoba',
+                name: 'Bébiőr (kamerás)',
+                icon: 'video',
+                gradient: 'from-emerald-50 to-sage-200/70',
+                iconColor: 'text-emerald-700',
+                badgeColor: 'bg-sage-100 text-sage-700',
+                purpose: 'Másik szobából élőben láthatod és hallhatod a babát alvás vagy játék közben.',
+                specs: [
+                    'Éjszakai mód (infra LED)',
+                    'Beltéri hatótáv és stabil kapcsolat',
+                    'Kijelző mérete (min. 2,8–3,5")',
+                    'Kétirányú hang, szobahőmérő'
+                ],
+                recommended: 'Philips Avent SCD843 / Motorola VM483',
+                priceRange: '~45 000 – 65 000 Ft',
+                avgPrice: 55000,
+                rating: 4.5,
+                satisfaction: 'Magas. A Philips stabil, nem Wi-Fi-s kapcsolata miatt különösen biztonságos és kedvelt.',
+                whereToBuy: 'Alza, MediaMarkt, eMAG (akcióban sokszor olcsóbb), vagy jó állapotban használtan (Vinted/Marketplace).'
+            },
+            {
+                id: 'parasito',
+                category: 'gyerekszoba',
+                categoryLabel: 'Gyerekszoba',
+                name: 'Párásító',
+                icon: 'droplets',
+                gradient: 'from-teal-50 to-sage-100',
+                iconColor: 'text-teal-700',
+                badgeColor: 'bg-sage-100 text-sage-700',
+                purpose: 'Megelőzi a nyálkahártya kiszáradását – fűtési szezonban kulcsfontosságú a nyugodt alváshoz.',
+                specs: [
+                    'Tartályméret (min. 3–4 liter)',
+                    'Alacsony zajszint (30 dB alatt)',
+                    'Páraszint-szabályozó (higrosztát)',
+                    'Hidegpárás, biztonságos működés'
+                ],
+                recommended: 'Xiaomi Smart Humidifier 2',
+                priceRange: '~22 000 – 28 000 Ft',
+                avgPrice: 25000,
+                rating: 5,
+                satisfaction: 'Nagyon magas. Halk, UV-C sterilizálós, telefonról is irányítható és könnyen tisztítható.',
+                whereToBuy: 'Elektronikai szakáruházak (Alza, Xiaomi Store, MediaMarkt) – érdemes Árukeresőn összehasonlítani.'
+            },
+            {
+                id: 'ejjeli-feny',
+                category: 'gyerekszoba',
+                categoryLabel: 'Gyerekszoba',
+                name: 'Éjjeli fény',
+                icon: 'moon',
+                gradient: 'from-amber-50 to-sand-200',
+                iconColor: 'text-amber-600',
+                badgeColor: 'bg-sage-100 text-sage-700',
+                purpose: 'Lágy fényt ad az éjszakai pelenkázáshoz és szoptatáshoz anélkül, hogy felébresztené a babát.',
+                specs: [
+                    'Meleg/borostyán fény (ne kék!)',
+                    'Fokozatmentes fényerő-szabályozás',
+                    'Érintésvezérlés félálomban is',
+                    'Akkumulátoros, hordozható kivitel'
+                ],
+                recommended: 'Vava VA-CL006 / Reer Lumilu',
+                priceRange: '~8 000 – 14 000 Ft',
+                avgPrice: 11000,
+                rating: 4.5,
+                satisfaction: 'Magas. Hosszú akksiidő, puha, szemkímélő meleg fény, nagyon praktikus az éjszakai etetésekhez.',
+                whereToBuy: 'Bababoltok (Reer), online webáruházak (Alza, Amazon.de, eMAG).'
+            },
+
+            // KONYHA
+            {
+                id: 'sterilizalo',
+                category: 'konyha',
+                categoryLabel: 'Konyha',
+                name: 'Cumisüveg-sterilizáló',
+                icon: 'flame',
+                gradient: 'from-terracotta-50 to-terracotta-100',
+                iconColor: 'text-terracotta-600',
+                badgeColor: 'bg-terracotta-100 text-terracotta-700',
+                purpose: 'Gőzzel fertőtleníti a cumisüvegeket, cumikat és a mellszívó-fejeket vegyszerek nélkül.',
+                specs: [
+                    'Kapacitás (min. 5–6 üveg egyszerre)',
+                    'Szárító funkció (nagyon hasznos extra)',
+                    'Gyors ciklusidő (6–10 perc)',
+                    'Egyszerű vízkőtelenítés'
+                ],
+                recommended: 'Philips Avent 3-az-1-ben gőzsterilizáló',
+                priceRange: '~24 000 – 32 000 Ft',
+                avgPrice: 28000,
+                rating: 4.5,
+                satisfaction: 'Magas. Gyors és vegyszermentes; a szárítós verziója (~45 000 Ft) még kényelmesebb.',
+                whereToBuy: 'Alza, eMAG, bababoltok vagy bátran használtan (Vinted, Marketplace – könnyen tisztítható).'
+            },
+            {
+                id: 'melegito',
+                category: 'konyha',
+                categoryLabel: 'Konyha',
+                name: 'Cumisüveg-melegítő',
+                icon: 'thermometer-sun',
+                gradient: 'from-orange-50 to-terracotta-100/80',
+                iconColor: 'text-orange-600',
+                badgeColor: 'bg-terracotta-100 text-terracotta-700',
+                purpose: 'Gyorsan és egyenletesen melegíti fel a lefejt anyatejet vagy az elkészített tápszert.',
+                specs: [
+                    'Hőmérséklet-tartás funkció',
+                    'Kiolvasztó (fagyasztott tejhez)',
+                    'Automatikus kikapcsolás',
+                    'Széles nyakú üvegekkel kompatibilis'
+                ],
+                recommended: 'Philips Avent SCF358',
+                priceRange: '~18 000 – 23 000 Ft',
+                avgPrice: 20500,
+                rating: 4,
+                satisfaction: 'Általában magas. Vigyázni kell, mert egyes modellek hajlamosak túlmelegíteni kis mennyiséget.',
+                whereToBuy: 'Bababoltok (Brendon, Mini-Manó), elektronikai áruházak vagy használtan.'
+            },
+            {
+                id: 'vizforralo',
+                category: 'konyha',
+                categoryLabel: 'Konyha',
+                name: 'Vízforraló (hőfokszabályzós)',
+                icon: 'coffee',
+                gradient: 'from-amber-50 to-terracotta-50',
+                iconColor: 'text-amber-700',
+                badgeColor: 'bg-terracotta-100 text-terracotta-700',
+                purpose: 'Tápszeres babáknál aranyat ér: azonnal a megfelelő (pl. 40–50 °C-os) vizet adja.',
+                specs: [
+                    'Állítható hőfok (40 °C-tól)',
+                    'Hosszú melegen tartás funkció',
+                    'Belső anyag (üveg / rozsdamentes acél)',
+                    'Pontosan beállítható telefonról is'
+                ],
+                recommended: 'Xiaomi Mi Smart Kettle Pro',
+                priceRange: '~18 000 – 24 000 Ft',
+                avgPrice: 21000,
+                rating: 5,
+                satisfaction: 'Nagyon magas. Nem kell a vizet hűteni éjszaka, hatalmas időmegtakarítás tápszer mellett.',
+                whereToBuy: 'Újonnan elektronikai boltokból (Alza, MediaMarkt, Xiaomi) – évekig a konyha része marad.'
+            },
+            {
+                id: 'parolo-turmix',
+                category: 'konyha',
+                categoryLabel: 'Konyha',
+                name: 'Pároló-turmixgép',
+                icon: 'soup',
+                gradient: 'from-lime-50 to-sand-200',
+                iconColor: 'text-lime-700',
+                badgeColor: 'bg-terracotta-100 text-terracotta-700',
+                purpose: 'Hozzátápláláskor (kb. 6 hónapos kortól) egyetlen edényben párol és pürésít.',
+                specs: [
+                    'Tartály űrtartalma (min. 800–1000 ml)',
+                    'Mosogatógépben mosható részek',
+                    'Könnyű szétszerelhetőség',
+                    'Kiolvasztás és melegítés funkció'
+                ],
+                recommended: 'Philips Avent 4-az-1-ben / Beaba Babycook',
+                priceRange: '~45 000 – 65 000 Ft',
+                avgPrice: 55000,
+                rating: 4.5,
+                satisfaction: 'Magas, bár sok szülő szerint egy sima párolóbetét + botmixer kombó is kiváltja.',
+                whereToBuy: 'Bátran használtan (Vinted, Marketplace – sokszor alig használtan féláron!), ne vedd meg születés előtt.'
+            },
+
+            // FÜRDŐSZOBA
+            {
+                id: 'lazmero',
+                category: 'furdoszoba',
+                categoryLabel: 'Fürdőszoba',
+                name: 'Digitális lázmérő',
+                icon: 'thermometer',
+                gradient: 'from-sky-50 to-sky-100',
+                iconColor: 'text-sky-700',
+                badgeColor: 'bg-sky-100 text-sky-700',
+                purpose: 'Másodpercek alatt mér lázat éjszaka is, a baba felébresztése vagy kényelmetlensége nélkül.',
+                specs: [
+                    'Gyors mérési idő (1–3 mp)',
+                    'Néma mód éjszakai méréshez',
+                    'Színes háttérvilágítás (lázjelzés)',
+                    'Tárgy/fürdővíz hőmérés funkció'
+                ],
+                recommended: 'Braun ThermoScan 7 (fül) / Beurer FT 90 (homlok)',
+                priceRange: '~18 000 – 26 000 Ft',
+                avgPrice: 22000,
+                rating: 5,
+                satisfaction: 'A Braun fülhőmérőjét tartják a legpontosabbnak; a homlokmérőknél lehet ~0,2–0,4 °C szórás.',
+                whereToBuy: 'Gyógyszertárak, online patikák (EP kártyára is!) – higiénia és pontosság miatt érdemes újonnan venni.'
+            },
+            {
+                id: 'babamerleg',
+                category: 'furdoszoba',
+                categoryLabel: 'Fürdőszoba',
+                name: 'Digitális babamérleg',
+                icon: 'scale',
+                gradient: 'from-cyan-50 to-sky-100',
+                iconColor: 'text-cyan-700',
+                badgeColor: 'bg-sky-100 text-sky-700',
+                purpose: 'Az első hónapokban a súlygyarapodás és az elfogyasztott anyatej ellenőrzésére.',
+                specs: [
+                    'Mérési pontosság (5–10 g)',
+                    '„Hold” (mozgáskompenzációs) funkció',
+                    'Tára funkció (pelenka súlyának levonása)',
+                    'Max. terhelhetőség: 20 kg'
+                ],
+                recommended: 'Beurer BY 80',
+                priceRange: '~16 000 – 22 000 Ft',
+                avgPrice: 19000,
+                rating: 4.5,
+                satisfaction: 'Magas. Megbízható, de sokan inkább bérlik (kb. 1 500–2 500 Ft/hó), mert csak pár hónapig kell.',
+                whereToBuy: 'Patikákból, bababoltokból BÉRLÉS az első hónapokra, vagy használtan/EP kártyával.'
+            },
+            {
+                id: 'orrszivo',
+                category: 'furdoszoba',
+                categoryLabel: 'Fürdőszoba',
+                name: 'Orrszívó',
+                icon: 'wind',
+                gradient: 'from-indigo-50 to-sky-100',
+                iconColor: 'text-indigo-600',
+                badgeColor: 'bg-sky-100 text-sky-700',
+                purpose: 'Nátha esetén gyorsan eltávolítja a váladékot (a babák még nem tudnak önállóan orrot fújni).',
+                specs: [
+                    'Erős, állandó szívóerő (a porszívós a leghatékonyabb)',
+                    'Könnyen szétszedhető és sterilizálható szipka',
+                    'Kíméletes, BPA-mentes orrilleszték'
+                ],
+                recommended: 'Nosiboo Pro (elektromos) / Arianna (porszívós)',
+                priceRange: '~3 000 – 45 000 Ft',
+                avgPrice: 24000,
+                rating: 5,
+                satisfaction: 'Az Arianna olcsó és brutál hatékony; a Nosiboo szép, csendesebb és nem kell hozzá porszívó.',
+                whereToBuy: 'Gyógyszertárak (Arianna mindig legyen otthon!), Nosiboo hivatalos oldal / bababoltok (EP kártya!).'
+            },
+            {
+                id: 'vizhomero',
+                category: 'furdoszoba',
+                categoryLabel: 'Fürdőszoba',
+                name: 'Digitális vízhőmérő',
+                icon: 'waves',
+                gradient: 'from-blue-50 to-cyan-100',
+                iconColor: 'text-blue-600',
+                badgeColor: 'bg-sky-100 text-sky-700',
+                purpose: 'Pontosan mutatja a fürdővíz hőmérsékletét (ideális: 36–37 °C) és szobahőmérsékletet.',
+                specs: [
+                    'Gyors reakcióidő',
+                    'Úszó, biztonságos kivitel (játék is lehet)',
+                    'Teljes vízállóság',
+                    'Hőmérsékleti riasztás / színváltós LED'
+                ],
+                recommended: 'Philips Avent SCH480 / Reer digitális',
+                priceRange: '~6 000 – 10 000 Ft',
+                avgPrice: 8000,
+                rating: 4.5,
+                satisfaction: 'Magas. Sokkal pontosabb, mint a könyökpróba, főleg az első hetekben ad nagy biztonságérzetet.',
+                whereToBuy: 'Bababoltok (Brendon, Mini-Manó), gyógyszertárak vagy drogériák (DM, Rossmann).'
+            }
+        ];
+
+        // --- State ---
+        let currentTab = 'all';
+        let searchQuery = '';
+        let purchasedIds = [];
+
+        // Load saved progress from localStorage
+        try {
+            const saved = localStorage.getItem('babakellek_purchased_v1');
+            if (saved) purchasedIds = JSON.parse(saved);
+        } catch (e) {
+            purchasedIds = [];
+        }
+
+        // --- DOM Elements ---
+        const productsGrid = document.getElementById('products-grid');
+        const productsSection = document.getElementById('products-section');
+        const tipsSection = document.getElementById('tips-section');
+        const searchContainer = document.getElementById('search-container');
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('clear-search');
+        const emptyState = document.getElementById('empty-state');
+        const sectionHeading = document.getElementById('section-heading');
+        const visibleCount = document.getElementById('visible-count');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const costPurchasedEl = document.getElementById('cost-purchased');
+        const costRemainingEl = document.getElementById('cost-remaining');
+        const costTotalEl = document.getElementById('cost-total');
+        const resetProgressBtn = document.getElementById('reset-progress-btn');
+        const emptyResetBtn = document.getElementById('empty-reset-btn');
+        const tabButtons = document.querySelectorAll('.tab-btn');
+
+        // Format HUF currency
+        function formatFt(amount) {
+            return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Ft';
+        }
+
+        // Render star rating
+        function renderStars(rating) {
+            const fullStars = Math.floor(rating);
+            const hasHalf = rating % 1 !== 0;
+            let html = '';
+            for (let i = 0; i < 5; i++) {
+                if (i < fullStars) {
+                    html += `<i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i>`;
+                } else if (i === fullStars && hasHalf) {
+                    html += `<i data-lucide="star-half" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i>`;
+                } else {
+                    html += `<i data-lucide="star" class="w-3.5 h-3.5 text-gray-200 fill-gray-200"></i>`;
+                }
+            }
+            return html;
+        }
+
+        // Save state
+        function saveState() {
+            try {
+                localStorage.setItem('babakellek_purchased_v1', JSON.stringify(purchasedIds));
+            } catch (e) {}
+        }
+
+        // Update Progress & Budget KPIs
+        function updateSummary() {
+            const totalItems = products.length;
+            const boughtCount = purchasedIds.length;
+            const percentage = Math.round((boughtCount / totalItems) * 100);
+
+            let totalCost = 0;
+            let boughtCost = 0;
+            products.forEach(p => {
+                totalCost += p.avgPrice;
+                if (purchasedIds.includes(p.id)) {
+                    boughtCost += p.avgPrice;
+                }
+            });
+
+            progressBar.style.width = `${percentage}%`;
+            progressText.textContent = `${boughtCount} / ${totalItems} kész (${percentage}%)`;
+            costPurchasedEl.textContent = formatFt(boughtCost);
+            costRemainingEl.textContent = formatFt(totalCost - boughtCost);
+            costTotalEl.textContent = formatFt(totalCost);
+        }
+
+        // Toggle purchased status
+        window.togglePurchased = function(id) {
+            if (purchasedIds.includes(id)) {
+                purchasedIds = purchasedIds.filter(item => item !== id);
+            } else {
+                purchasedIds.push(id);
+            }
+            saveState();
+            updateSummary();
+            renderProducts();
+        };
+
+        // Render Product Cards
+        function renderProducts() {
+            const query = searchQuery.trim().toLowerCase();
+
+            const filtered = products.filter(p => {
+                const matchesTab = currentTab === 'all' || p.category === currentTab;
+                if (!matchesTab) return false;
+                if (!query) return true;
+                return (
+                    p.name.toLowerCase().includes(query) ||
+                    p.recommended.toLowerCase().includes(query) ||
+                    p.purpose.toLowerCase().includes(query) ||
+                    p.whereToBuy.toLowerCase().includes(query) ||
+                    p.specs.some(s => s.toLowerCase().includes(query))
+                );
+            });
+
+            // Heading text
+            const headings = {
+                all: 'Minden ajánlott eszköz',
+                gyerekszoba: 'Gyerekszoba – Biztonság, alvás, levegő',
+                konyha: 'Konyha – Etetés, sterilizálás, előkészítés',
+                furdoszoba: 'Fürdőszoba – Tisztálkodás, mérés, ápolás'
+            };
+            sectionHeading.textContent = headings[currentTab] || 'Eszközök';
+            visibleCount.textContent = `${filtered.length} eszköz látható`;
+
+            if (filtered.length === 0) {
+                productsGrid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            productsGrid.classList.remove('hidden');
+
+            productsGrid.innerHTML = filtered.map(p => {
+                const isBought = purchasedIds.includes(p.id);
+                return `
+                <article class="card-hover animate-fade-in bg-white rounded-3xl border ${isBought ? 'border-sage-400 ring-2 ring-sage-100' : 'border-sand-200'} overflow-hidden flex flex-col shadow-sm">
+                    <!-- Visual Card Header -->
+                    <div class="relative bg-gradient-to-br ${p.gradient} px-5 pt-5 pb-4 flex items-start justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-white/90 shadow-sm flex items-center justify-center ${p.iconColor}">
+                                <i data-lucide="${p.icon}" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold ${p.badgeColor} mb-1">
+                                    ${p.categoryLabel}
+                                </span>
+                                <h3 class="font-display text-lg font-bold text-gray-900 leading-tight ${isBought ? 'line-through decoration-sage-500/60 text-gray-600' : ''}">
+                                    ${p.name}
+                                </h3>
+                            </div>
+                        </div>
+                        <!-- Interactive Checkbox Button -->
+                        <button onclick="togglePurchased('${p.id}')"
+                            class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+                                isBought
+                                ? 'bg-sage-600 text-white border-sage-600 shadow-sm'
+                                : 'bg-white/90 text-gray-600 border-white hover:border-sage-300 hover:text-sage-700'
+                            }">
+                            <i data-lucide="${isBought ? 'check' : 'circle'}" class="w-3.5 h-3.5"></i>
+                            ${isBought ? 'Megvéve' : 'Pipál'}
+                        </button>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-5 flex-1 flex flex-col gap-4">
+                        <!-- Purpose -->
+                        <p class="text-sm text-gray-600 leading-relaxed">${p.purpose}</p>
+
+                        <!-- Specs -->
+                        <div class="bg-sand-50 rounded-2xl p-3.5 border border-sand-100">
+                            <div class="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                                <i data-lucide="sliders-horizontal" class="w-3 h-3"></i>
+                                Fontos műszaki paraméterek
+                            </div>
+                            <ul class="space-y-1.5">
+                                ${p.specs.map(spec => `
+                                    <li class="text-xs text-gray-700 flex items-start gap-2">
+                                        <i data-lucide="check" class="w-3.5 h-3.5 text-sage-500 shrink-0 mt-0.5"></i>
+                                        <span>${spec}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+
+                        <!-- Recommended & Price -->
+                        <div class="flex items-start justify-between gap-3 pt-1">
+                            <div>
+                                <div class="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">Ajánlott márka / típus</div>
+                                <div class="text-sm font-bold text-gray-900 mt-0.5">${p.recommended}</div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">Kb. ár</div>
+                                <div class="text-sm font-extrabold text-terracotta-600 mt-0.5">${p.priceRange}</div>
+                            </div>
+                        </div>
+
+                        <!-- Rating & Satisfaction -->
+                        <div class="pt-3 border-t border-sand-100">
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <div class="flex items-center gap-0.5">${renderStars(p.rating)}</div>
+                                <span class="text-xs font-bold text-gray-700">${p.rating.toFixed(1).replace('.', ',')}</span>
+                                <span class="text-[11px] text-gray-400">• Szülői elégedettség</span>
+                            </div>
+                            <p class="text-xs text-gray-600 leading-relaxed">${p.satisfaction}</p>
+                        </div>
+
+                        <!-- Where to buy tip -->
+                        <div class="mt-auto pt-3 border-t border-dashed border-sand-200 flex items-start gap-2 text-xs text-sage-800 bg-sage-50/70 -mx-5 -mb-5 px-5 py-3.5">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-sage-600 shrink-0 mt-0.5"></i>
+                            <div>
+                                <span class="font-bold">Honnan vegyem?</span> ${p.whereToBuy}
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                `;
+            }).join('');
+
+            // Re-initialize Lucide icons inside dynamically rendered cards
+            lucide.createIcons();
+        }
+
+        // Switch Tabs
+        function setTab(tab) {
+            currentTab = tab;
+            tabButtons.forEach(btn => {
+                const isActive = btn.dataset.tab === tab;
+                if (isActive) {
+                    btn.className = 'tab-btn active px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 bg-sage-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 text-gray-600 hover:bg-sage-50 hover:text-sage-700';
+                }
+            });
+
+            if (tab === 'tippek') {
+                productsSection.classList.add('hidden');
+                searchContainer.classList.add('hidden');
+                tipsSection.classList.remove('hidden');
+            } else {
+                tipsSection.classList.add('hidden');
+                productsSection.classList.remove('hidden');
+                searchContainer.classList.remove('hidden');
+                renderProducts();
+            }
+            lucide.createIcons();
+        }
+
+        // Event Listeners
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', () => setTab(btn.dataset.tab));
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            clearSearchBtn.classList.toggle('hidden', !searchQuery);
+            if (currentTab === 'tippek') setTab('all');
+            renderProducts();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            searchQuery = '';
+            clearSearchBtn.classList.add('hidden');
+            renderProducts();
+        });
+
+        emptyResetBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            searchQuery = '';
+            clearSearchBtn.classList.add('hidden');
+            setTab('all');
+        });
+
+        resetProgressBtn.addEventListener('click', () => {
+            if (purchasedIds.length === 0) return;
+            purchasedIds = [];
+            saveState();
+            updateSummary();
+            renderProducts();
+        });
+
+        // Initial render
+        updateSummary();
+        renderProducts();
+        lucide.createIcons();
+    </script>
+</body>
+</html>
